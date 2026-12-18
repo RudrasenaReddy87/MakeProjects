@@ -25,17 +25,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const timeline = document.getElementById('timeline').value.trim();
 
             // Format message for WhatsApp
-            let message = `*New Custom Project Request*%0A%0A`;
-            message += `*Name:* ${name}%0A`;
-            message += `*Email:* ${email}%0A`;
-            if (phone) message += `*Phone:* ${phone}%0A`;
-            message += `*Domain:* ${domain}%0A`;
-            message += `*Request Type:* ${requestType}%0A`;
-            if (timeline) message += `*Timeline:* ${timeline}%0A`;
-            message += `%0A*Project Details:*%0A${encodeURIComponent(details)}`;
+            let rawMessage = `*New Custom Project Request*\n\n`;
+            rawMessage += `*Name:* ${name}\n`;
+            rawMessage += `*Email:* ${email}\n`;
+            if (phone) rawMessage += `*Phone:* ${phone}\n`;
+            rawMessage += `*Domain:* ${domain}\n`;
+            rawMessage += `*Request Type:* ${requestType}\n`;
+            if (timeline) rawMessage += `*Timeline:* ${timeline}\n`;
+            rawMessage += `\n*Project Details:*\n${details}`;
 
             const whatsappNumber = "919014971034";
-            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${message}`;
+            const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(rawMessage)}`;
 
             // Update button UX
             const btn = form.querySelector('.submit-btn');
@@ -85,16 +85,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const navLinks = mainNavUl.querySelectorAll('li a');
         const activeLink = mainNavUl.querySelector('a.nav-active');
 
-        function setPillTo(element) {
-            if (!element) {
+        function setPillTo(element, instant = false) {
+            if (!element || window.innerWidth <= 960 || element.offsetWidth === 0) {
                 pill.style.opacity = '0';
                 return;
             }
+            const isHidden = pill.style.opacity !== '1';
             requestAnimationFrame(() => {
+                if (instant || isHidden) {
+                    pill.style.transition = 'none';
+                }
                 pill.style.width = `${element.offsetWidth}px`;
                 pill.style.height = `${element.offsetHeight}px`;
                 pill.style.left = `${element.offsetLeft}px`;
                 pill.style.top = `${element.offsetTop}px`;
+                if (instant || isHidden) {
+                    pill.offsetWidth;
+                    pill.style.transition = '';
+                }
                 pill.style.opacity = '1';
             });
         }
@@ -116,17 +124,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        setTimeout(() => {
-            if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
-                pill.style.transition = 'none';
-                setTimeout(() => pill.style.transition = '', 50);
-            }
-        }, 100);
+        if (activeLink && activeLink.offsetWidth > 0) {
+            setPillTo(activeLink.parentElement, true);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (activeLink && activeLink.offsetWidth > 0) {
+                    setPillTo(activeLink.parentElement, true);
+                }
+            });
+        }
 
         window.addEventListener('resize', () => {
             if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
+                setPillTo(activeLink.parentElement, true);
+            } else {
+                pill.style.opacity = '0';
             }
         });
         

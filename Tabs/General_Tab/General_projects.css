@@ -118,6 +118,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
 }
 
 /* ---------- Buttons ---------- */
@@ -191,6 +192,7 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   gap: 0.5mm;
   padding-top: 4px;
   text-decoration: none;
@@ -212,6 +214,7 @@ button {
   color: #279b04;
   font-weight: 700;
   text-align: center;
+  white-space: nowrap;
 }
 
 /* Nav */
@@ -240,8 +243,10 @@ button {
     font-size: 0.875rem;
     font-weight: 700;
     padding: 8px 14px;
+    display: inline-block;
     border-radius: 6px;
-    transition: all var(--transition);
+    transition: color 0.2s ease;
+    white-space: nowrap;
 }
 
 .main-nav a:hover,
@@ -249,13 +254,8 @@ button {
   color: #000000;
   background: transparent !important;
   box-shadow: none !important;
-  transform: translateY(-2px);
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-.main-nav a.nav-active {
-    color: #34d399;
 }
 
 /* ===================================================
@@ -927,6 +927,7 @@ button {
 .nav-container { position: relative; }
 
 @media (max-width: 960px) {
+    .hover-pill { display: none; }
     .header-actions { display: none; }
     .mobile-menu-btn { display: block; margin-left: auto; }
     
@@ -1034,7 +1035,8 @@ button {
     position: relative;
     z-index: 1;
 }
-.main-nav ul li {
+.main-nav ul li:not(.hover-pill) {
+    position: relative;
     z-index: 2;
 }
 .hover-pill {
@@ -1054,3 +1056,24 @@ button {
     top: 0;
     left: 0;
 }
+
+
+/* ==========================================================================
+   GLOBAL RESPONSIVE RESET & SMOOTH SCALING
+   Ensures no horizontal scroll, fluid images, and smooth transitions
+   ========================================================================== */
+html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+img, picture, video, canvas, svg {
+    max-width: 100%;
+    height: auto;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+

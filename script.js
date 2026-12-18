@@ -21,31 +21,34 @@
   function addSidebarToTop() {
     const sidebar = document.getElementById('sidebar');
     const topBarNav = document.querySelector('.header-content .main-nav');
+    if (!sidebar || !topBarNav) return;
 
-    if (sidebar && topBarNav && window.innerWidth <= 1024) {
-      // Create a copy of the sidebar links
-      const sidebarLinks = Array.from(sidebar.querySelectorAll('.category-list li'));
-      const navList = topBarNav.querySelector('ul');
+    const navList = topBarNav.querySelector('ul');
+    if (!navList) return;
 
-      // Create a new category list in the top bar
-      const topCategories = document.createElement('ul');
-      topCategories.className = 'top-categories-list';
+    const existingTopCategories = navList.querySelector('.top-categories-list');
 
-      sidebarLinks.forEach(link => {
-        const clone = link.cloneNode(true);
-        // Remove the dots/counts from the top bar version
-        const dot = clone.querySelector('.cat-dot');
-        const count = clone.querySelector('.cat-count');
-        if (dot) dot.remove();
-        if (count) count.remove();
-        topCategories.appendChild(clone);
-      });
+    if (window.innerWidth <= 1024) {
+      if (!existingTopCategories) {
+        const sidebarLinks = Array.from(sidebar.querySelectorAll('.category-list li'));
+        const topCategories = document.createElement('ul');
+        topCategories.className = 'top-categories-list';
 
-      // Add the new categories to the top bar
-      navList.appendChild(topCategories);
+        sidebarLinks.forEach(link => {
+          const clone = link.cloneNode(true);
+          const dot = clone.querySelector('.cat-dot');
+          const count = clone.querySelector('.cat-count');
+          if (dot) dot.remove();
+          if (count) count.remove();
+          topCategories.appendChild(clone);
+        });
 
-      // Hide the sidebar (it's now in the top bar)
+        navList.appendChild(topCategories);
+      }
       sidebar.style.display = 'none';
+    } else {
+      if (existingTopCategories) existingTopCategories.remove();
+      sidebar.style.display = '';
     }
   }
 
@@ -218,16 +221,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const navLinks = mainNavUl.querySelectorAll('li a');
         const activeLink = mainNavUl.querySelector('a.nav-active');
 
-        function setPillTo(element) {
-            if (!element) {
+        function setPillTo(element, instant = false) {
+            if (!element || window.innerWidth <= 960 || element.offsetWidth === 0) {
                 pill.style.opacity = '0';
                 return;
             }
+            const isHidden = pill.style.opacity !== '1';
             requestAnimationFrame(() => {
+                if (instant || isHidden) {
+                    pill.style.transition = 'none';
+                }
                 pill.style.width = `${element.offsetWidth}px`;
                 pill.style.height = `${element.offsetHeight}px`;
                 pill.style.left = `${element.offsetLeft}px`;
                 pill.style.top = `${element.offsetTop}px`;
+                if (instant || isHidden) {
+                    pill.offsetWidth; // force reflow before restoring transition
+                    pill.style.transition = '';
+                }
                 pill.style.opacity = '1';
             });
         }
@@ -249,17 +260,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        setTimeout(() => {
-            if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
-                pill.style.transition = 'none';
-                setTimeout(() => pill.style.transition = '', 50);
-            }
-        }, 100);
+        if (activeLink && activeLink.offsetWidth > 0) {
+            setPillTo(activeLink.parentElement, true);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (activeLink && activeLink.offsetWidth > 0) {
+                    setPillTo(activeLink.parentElement, true);
+                }
+            });
+        }
 
         window.addEventListener('resize', () => {
             if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
+                setPillTo(activeLink.parentElement, true);
+            } else {
+                pill.style.opacity = '0';
             }
         });
         

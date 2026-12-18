@@ -34,8 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Global Error Handler for debugging
+    // Global Error Handler for debugging (only during initial load)
     window.addEventListener('error', function (e) {
+        if (projectMain && projectMain.style.display !== 'none') return;
         if (loadingSpinner) loadingSpinner.style.display = 'none';
         if (errorMessage) {
             errorMessage.style.display = 'block';
@@ -43,8 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Global Promise Rejection Handler
+    // Global Promise Rejection Handler (only during initial load)
     window.addEventListener('unhandledrejection', function (e) {
+        if (projectMain && projectMain.style.display !== 'none') return;
         if (loadingSpinner) loadingSpinner.style.display = 'none';
         if (errorMessage) {
             errorMessage.style.display = 'block';
@@ -434,16 +436,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const navLinks = mainNavUl.querySelectorAll('li a');
         const activeLink = mainNavUl.querySelector('a.nav-active');
 
-        function setPillTo(element) {
-            if (!element) {
+        function setPillTo(element, instant = false) {
+            if (!element || window.innerWidth <= 960 || element.offsetWidth === 0) {
                 pill.style.opacity = '0';
                 return;
             }
+            const isHidden = pill.style.opacity !== '1';
             requestAnimationFrame(() => {
+                if (instant || isHidden) {
+                    pill.style.transition = 'none';
+                }
                 pill.style.width = `${element.offsetWidth}px`;
                 pill.style.height = `${element.offsetHeight}px`;
                 pill.style.left = `${element.offsetLeft}px`;
                 pill.style.top = `${element.offsetTop}px`;
+                if (instant || isHidden) {
+                    pill.offsetWidth;
+                    pill.style.transition = '';
+                }
                 pill.style.opacity = '1';
             });
         }
@@ -465,17 +475,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        setTimeout(() => {
-            if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
-                pill.style.transition = 'none';
-                setTimeout(() => pill.style.transition = '', 50);
-            }
-        }, 100);
+        if (activeLink && activeLink.offsetWidth > 0) {
+            setPillTo(activeLink.parentElement, true);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (activeLink && activeLink.offsetWidth > 0) {
+                    setPillTo(activeLink.parentElement, true);
+                }
+            });
+        }
 
         window.addEventListener('resize', () => {
             if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
+                setPillTo(activeLink.parentElement, true);
+            } else {
+                pill.style.opacity = '0';
             }
         });
         

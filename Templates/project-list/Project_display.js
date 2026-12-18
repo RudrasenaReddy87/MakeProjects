@@ -147,6 +147,15 @@ document.addEventListener('DOMContentLoaded', () => {
         projectsGrid.style.display = 'grid';
         projectsGrid.innerHTML = '';
 
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         projects.forEach(project => {
             // Some basic validation to ensure we have the required fields
             const code = project['Project Code'] || 'TBD';
@@ -158,8 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Create tech tags
             let techTagsHtml = '';
             if (techString) {
-                const techArray = techString.split(',').map(t => t.trim()).slice(0, 4); // Show max 4 tags
-                techTagsHtml = techArray.map(t => `<span class="tech-tag">${t}</span>`).join('');
+                const techArray = techString.split(',').map(t => t.trim()).filter(Boolean).slice(0, 4); // Show max 4 tags
+                techTagsHtml = techArray.map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('');
                 if (techString.split(',').length > 4) {
                     techTagsHtml += `<span class="tech-tag">...</span>`;
                 }
@@ -170,10 +179,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             card.innerHTML = `
                 <div class="card-header">
-                    <span class="project-code">${code}</span>
+                    <span class="project-code">${escapeHtml(code)}</span>
                 </div>
-                <h3 class="project-title">${title}</h3>
-                ${paperTitle ? `<p class="paper-title" title="${paperTitle}">Base Paper: ${paperTitle}</p>` : ''}
+                <h3 class="project-title">${escapeHtml(title)}</h3>
+                ${paperTitle ? `<p class="paper-title" title="${escapeHtml(paperTitle)}">Base Paper: ${escapeHtml(paperTitle)}</p>` : ''}
                 
                 <div class="tech-stack">
                     ${techTagsHtml}
@@ -181,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 <div class="card-actions">
                     <a href="../project-detail/show.html?project=${encodeURIComponent(code)}&domain=${encodeURIComponent(requestedDomain)}&t=${Date.now()}" class="btn-primary">View Details</a>
-                    ${paperLink && paperLink !== '#' ? `<a href="${paperLink}" target="_blank" class="btn-secondary">IEEE Paper</a>` : ''}
+                    ${paperLink && paperLink !== '#' ? `<a href="${escapeHtml(paperLink)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">IEEE Paper</a>` : ''}
                 </div>
             `;
 
@@ -338,16 +347,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const navLinks = mainNavUl.querySelectorAll('li a');
         const activeLink = mainNavUl.querySelector('a.nav-active');
 
-        function setPillTo(element) {
-            if (!element) {
+        function setPillTo(element, instant = false) {
+            if (!element || window.innerWidth <= 960 || element.offsetWidth === 0) {
                 pill.style.opacity = '0';
                 return;
             }
+            const isHidden = pill.style.opacity !== '1';
             requestAnimationFrame(() => {
+                if (instant || isHidden) {
+                    pill.style.transition = 'none';
+                }
                 pill.style.width = `${element.offsetWidth}px`;
                 pill.style.height = `${element.offsetHeight}px`;
                 pill.style.left = `${element.offsetLeft}px`;
                 pill.style.top = `${element.offsetTop}px`;
+                if (instant || isHidden) {
+                    pill.offsetWidth;
+                    pill.style.transition = '';
+                }
                 pill.style.opacity = '1';
             });
         }
@@ -369,17 +386,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        setTimeout(() => {
-            if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
-                pill.style.transition = 'none';
-                setTimeout(() => pill.style.transition = '', 50);
-            }
-        }, 100);
+        if (activeLink && activeLink.offsetWidth > 0) {
+            setPillTo(activeLink.parentElement, true);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (activeLink && activeLink.offsetWidth > 0) {
+                    setPillTo(activeLink.parentElement, true);
+                }
+            });
+        }
 
         window.addEventListener('resize', () => {
             if (activeLink && activeLink.offsetWidth > 0) {
-                setPillTo(activeLink.parentElement);
+                setPillTo(activeLink.parentElement, true);
+            } else {
+                pill.style.opacity = '0';
             }
         });
         
